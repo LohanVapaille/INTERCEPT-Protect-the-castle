@@ -8,7 +8,7 @@ body {
   background-color: #2b1d4e;
   margin: 0;
   overflow: hidden;
-  font-family: 'MedievalSharp', cursive;
+  font-family: "MedievalSharp", cursive;
   color: var(--text);
 }
 
@@ -29,7 +29,9 @@ canvas {
 .hud__subtitle,
 .hud__score {
   margin: 0;
-  text-shadow: 0 3px 0 var(--shadow), 0 0 18px var(--shadow);
+  text-shadow:
+    0 3px 0 var(--shadow),
+    0 0 18px var(--shadow);
 }
 
 .hud__title {
@@ -67,7 +69,9 @@ canvas {
   margin: 0;
   font-size: clamp(1rem, 1.8vw, 1.3rem);
   color: var(--accent);
-  text-shadow: 0 2px 0 var(--shadow), 0 0 12px var(--shadow);
+  text-shadow:
+    0 2px 0 var(--shadow),
+    0 0 12px var(--shadow);
 }
 
 .hud__hint {
@@ -92,7 +96,9 @@ canvas {
   background: rgba(43, 29, 78, 0.55);
   backdrop-filter: blur(4px);
   text-align: center;
-  text-shadow: 0 3px 0 var(--shadow), 0 0 18px var(--shadow);
+  text-shadow:
+    0 3px 0 var(--shadow),
+    0 0 18px var(--shadow);
   animation: overlay-in 0.35s ease-out;
 }
 
@@ -110,8 +116,7 @@ canvas {
 }
 
 .overlay__text,
-.overlay__score,
-.overlay__hint {
+.overlay__score {
   margin: 0;
 }
 
@@ -121,11 +126,6 @@ canvas {
 
 .overlay__score {
   font-size: clamp(1.8rem, 4vw, 2.8rem);
-}
-
-.overlay__hint {
-  font-size: 1rem;
-  opacity: 0.75;
 }
 
 .overlay__button {
@@ -139,7 +139,9 @@ canvas {
   border-radius: 8px;
   box-shadow: 0 4px 0 #b8456e;
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .overlay__button:hover {
@@ -167,7 +169,9 @@ canvas {
   transform: translate(-50%, -50%);
   font-size: 1.8rem;
   color: var(--accent);
-  text-shadow: 0 2px 0 var(--shadow), 0 0 12px var(--shadow);
+  text-shadow:
+    0 2px 0 var(--shadow),
+    0 0 12px var(--shadow);
   pointer-events: none;
   user-select: none;
   animation: points-popup 0.9s ease-out forwards;
