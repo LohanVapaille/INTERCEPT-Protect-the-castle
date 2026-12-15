@@ -137,10 +137,19 @@ export const createProjectiles = (scene, camera) => {
 };
 
 /**
- * Déplacement de gauche à droite + petites animations propres à chaque type
+ * Replace tous les projectiles à gauche (nouvelle partie)
  */
-export const updateProjectiles = (projectiles, camera, delta, elapsedTime) => {
-    const half = getVisibleHalfSize(camera);
+export const resetProjectiles = (projectiles, camera) => {
+    projectiles.forEach((projectile) => respawn(projectile, camera));
+};
+
+/**
+ * Déplacement de gauche à droite + petites animations propres à chaque type
+ * @param {number} castleFrontX - position x de l'avant du château
+ * @returns {boolean} true si un projectile a atteint le château (Game Over)
+ */
+export const updateProjectiles = (projectiles, delta, elapsedTime, castleFrontX) => {
+    let castleHit = false;
 
     projectiles.forEach((projectile) => {
         const data = projectile.userData;
@@ -169,9 +178,11 @@ export const updateProjectiles = (projectiles, camera, delta, elapsedTime) => {
             }
         }
 
-        // Pour l'instant : traverse le château et revient à gauche
-        if (projectile.position.x - data.size > half.x) {
-            respawn(projectile, camera);
+        // L'avant du projectile touche le château → Game Over
+        if (projectile.position.x + data.size >= castleFrontX) {
+            castleHit = true;
         }
     });
+
+    return castleHit;
 };

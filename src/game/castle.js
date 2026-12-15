@@ -252,6 +252,12 @@ const addFoliage = (group) => {
 };
 
 /**
+ * Distance entre le centre du château et son avant (face extérieure de la tour de gauche)
+ * Sert à détecter quand un projectile atteint le château
+ */
+export const CASTLE_FRONT_OFFSET = 2.45;
+
+/**
  * Construit le château complet
  * Origine du groupe = au sol, au centre du château
  */

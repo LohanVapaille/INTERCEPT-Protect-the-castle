@@ -20,6 +20,22 @@
       <h1 class="hud__title">Intercept !</h1>
       <p class="hud__subtitle">Défends le château</p>
       <p class="hud__score">Score : <span id="score">0</span></p>
+      <p class="hud__hint">Échap : pause</p>
+    </div>
+
+    <!-- Écran de pause -->
+    <div class="overlay" id="pause-screen" hidden>
+      <h2 class="overlay__title">Pause</h2>
+      <p class="overlay__text">Appuie sur Échap pour reprendre</p>
+    </div>
+
+    <!-- Écran de Game Over -->
+    <div class="overlay" id="gameover-screen" hidden>
+      <h2 class="overlay__title">Game Over</h2>
+      <p class="overlay__text">Le château a été touché !</p>
+      <p class="overlay__score">Score : <span id="final-score">0</span></p>
+      <button class="overlay__button" id="replay-button">Rejouer</button>
+      <p class="overlay__hint">ou appuie sur Entrée</p>
     </div>
 
     <script type="module" src="./script.js"></script>

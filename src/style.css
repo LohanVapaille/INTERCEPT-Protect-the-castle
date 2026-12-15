@@ -60,6 +60,97 @@ canvas {
   font-size: clamp(1.4rem, 3vw, 2.2rem);
 }
 
+.hud__hint {
+  position: absolute;
+  bottom: 28px;
+  right: 32px;
+  margin: 0;
+  font-size: 1rem;
+  opacity: 0.75;
+  text-shadow: 0 2px 0 var(--shadow);
+}
+
+/* Écrans de pause et de Game Over */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(43, 29, 78, 0.55);
+  backdrop-filter: blur(4px);
+  text-align: center;
+  text-shadow: 0 3px 0 var(--shadow), 0 0 18px var(--shadow);
+  animation: overlay-in 0.35s ease-out;
+}
+
+/* display: flex écrase l'attribut hidden : on le rétablit */
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay__title {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 6rem);
+  font-weight: normal;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+
+.overlay__text,
+.overlay__score,
+.overlay__hint {
+  margin: 0;
+}
+
+.overlay__text {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+}
+
+.overlay__score {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+}
+
+.overlay__hint {
+  font-size: 1rem;
+  opacity: 0.75;
+}
+
+.overlay__button {
+  margin-top: 16px;
+  padding: 12px 40px;
+  font-family: inherit;
+  font-size: 1.6rem;
+  color: #2b1d4e;
+  background: var(--accent);
+  border: 3px solid var(--text);
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #b8456e;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.overlay__button:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 6px 0 #b8456e;
+}
+
+.overlay__button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #b8456e;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* "+10" qui s'envole quand on touche un projectile */
 .points-popup {
   position: fixed;

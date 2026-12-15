@@ -1,10 +1,11 @@
 import { init, run } from "./lib/three-init";
 import { getVisibleHalfSize } from "./game/utils";
 import { createDecor } from "./game/decor";
-import { createCastle, updateCastle } from "./game/castle";
+import { createCastle, updateCastle, CASTLE_FRONT_OFFSET } from "./game/castle";
 import {
   createProjectiles,
   updateProjectiles,
+  resetProjectiles,
   respawn,
 } from "./game/projectiles";
 import { createShooter } from "./game/shooter";
@@ -39,6 +40,11 @@ window.addEventListener("resize", placeCastle);
  * Projectiles : flèches (10), boulets (50), orbe magique (100)
  */
 const projectiles = createProjectiles(scene, camera);
+
+/**
+ * États du jeu : "playing" | "paused" | "gameover"
+ */
+let state = "playing";
 
 /**
  * Score
@@ -76,6 +82,9 @@ const showPointsPopup = (projectile, points) => {
  * Les points sont lus dans le userData du projectile (défini à sa création)
  */
 createShooter(camera, canvas, projectiles, (projectile) => {
+  // On ne peut tirer que pendant la partie (pas en pause ni après le Game Over)
+  if (state !== "playing") return;
+
   const { points } = projectile.userData;
 
   addScore(points);
@@ -83,17 +92,98 @@ createShooter(camera, canvas, projectiles, (projectile) => {
   respawn(projectile, camera);
 });
 
+const pauseScreen = document.querySelector("#pause-screen");
+const gameOverScreen = document.querySelector("#gameover-screen");
+const finalScoreElement = document.querySelector("#final-score");
+const replayButton = document.querySelector("#replay-button");
+
+/**
+ * Pause : Échap met en pause / reprend
+ */
+const togglePause = () => {
+  if (state === "playing") {
+    state = "paused";
+    pauseScreen.hidden = false;
+  } else if (state === "paused") {
+    state = "playing";
+    pauseScreen.hidden = true;
+  }
+};
+
+/**
+ * Game Over : un projectile a atteint le château
+ */
+let shakeTime = 0;
+
+const gameOver = () => {
+  state = "gameover";
+  shakeTime = 0.5; // l'écran tremble une demi-seconde
+
+  finalScoreElement.textContent = score;
+  gameOverScreen.hidden = false;
+};
+
+/**
+ * Replay : on remet tout à zéro et on relance
+ */
+const replay = () => {
+  score = 0;
+  scoreElement.textContent = score;
+  resetProjectiles(projectiles, camera);
+
+  gameOverScreen.hidden = true;
+  replayButton.blur();
+  state = "playing";
+};
+
+replayButton.addEventListener("click", replay);
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") togglePause();
+});
+
+/**
+ * Tremblement de caméra (au Game Over)
+ */
+const updateShake = (delta) => {
+  if (shakeTime > 0) {
+    shakeTime -= delta;
+    const strength = Math.max(shakeTime, 0) * 0.3;
+    camera.position.x = (Math.random() - 0.5) * strength;
+    camera.position.y = (Math.random() - 0.5) * strength;
+  } else {
+    camera.position.x = 0;
+    camera.position.y = 0;
+  }
+};
+
 /**
  * Animation loop
  */
 let elapsedTime = 0;
 
 const animation = (delta) => {
+  // En pause : on fige tout (le rendu continue d'afficher la dernière image)
+  if (state === "paused") return;
+
   elapsedTime += delta;
 
+  // Le décor et le château restent animés même après le Game Over
   decor.update(delta);
   updateCastle(castle, elapsedTime);
-  updateProjectiles(projectiles, camera, delta, elapsedTime);
+  updateShake(delta);
+
+  if (state === "playing") {
+    const castleFrontX = castle.position.x - CASTLE_FRONT_OFFSET;
+    const castleHit = updateProjectiles(
+      projectiles,
+      delta,
+      elapsedTime,
+      castleFrontX,
+    );
+
+    if (castleHit) gameOver();
+  }
 };
 
 run(animation);
