@@ -28,7 +28,12 @@ const createArrow = () => {
     const fletchingB = fletchingA.clone();
     fletchingB.rotation.x = Math.PI / 2;
 
-    arrow.add(shaft, tip, fletchingA, fletchingB);
+    // Zone de tir invisible : la flèche est trop fine pour être touchée facilement
+    const hitbox = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 0.35), new THREE.MeshBasicMaterial());
+    hitbox.position.x = 0.1;
+    hitbox.visible = false; // le raycaster la détecte quand même
+
+    arrow.add(shaft, tip, fletchingA, fletchingB, hitbox);
     return arrow;
 };
 
@@ -83,7 +88,7 @@ const ZIGZAG_AMPLITUDE = 1.5;
 /**
  * Replace un projectile à gauche, hors écran
  */
-const respawn = (projectile, camera) => {
+export const respawn = (projectile, camera) => {
     const half = getVisibleHalfSize(camera);
     const data = projectile.userData;
 
@@ -120,7 +125,6 @@ export const createProjectiles = (scene, camera) => {
                 zigzag: type.zigzag,
                 speed: 0,
                 baseY: 0,
-                phase: random(0, Math.PI * 2),
             });
 
             respawn(projectile, camera);
@@ -155,8 +159,8 @@ export const updateProjectiles = (projectiles, camera, delta, elapsedTime) => {
                 break;
 
             case 'orb': {
-                // Zigzag (consigne) + pulsation du halo
-                projectile.position.y = data.baseY + Math.sin(elapsedTime * 1.2 + data.phase) * ZIGZAG_AMPLITUDE;
+                // Zigzag : formule exacte de la consigne
+                projectile.position.y = data.baseY + Math.sin(elapsedTime * 1.2) * 1.5;
                 const core = projectile.getObjectByName('core');
                 core.rotation.x += 2 * delta;
                 core.rotation.y += 3 * delta;

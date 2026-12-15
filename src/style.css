@@ -12,6 +12,11 @@ body {
   color: var(--text);
 }
 
+/* Viseur */
+canvas {
+  cursor: crosshair;
+}
+
 /* HUD par-dessus le canvas */
 .hud {
   position: fixed;
