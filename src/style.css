@@ -60,6 +60,16 @@ canvas {
   font-size: clamp(1.4rem, 3vw, 2.2rem);
 }
 
+.hud__speed {
+  position: absolute;
+  bottom: calc(24px + clamp(1.4rem, 3vw, 2.2rem) + 12px);
+  left: 32px;
+  margin: 0;
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  color: var(--accent);
+  text-shadow: 0 2px 0 var(--shadow), 0 0 12px var(--shadow);
+}
+
 .hud__hint {
   position: absolute;
   bottom: 28px;

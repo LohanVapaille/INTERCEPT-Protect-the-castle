@@ -146,15 +146,16 @@ export const resetProjectiles = (projectiles, camera) => {
 /**
  * Déplacement de gauche à droite + petites animations propres à chaque type
  * @param {number} castleFrontX - position x de l'avant du château
+ * @param {number} speedMultiplier - accélération globale (augmente avec le temps de partie)
  * @returns {boolean} true si un projectile a atteint le château (Game Over)
  */
-export const updateProjectiles = (projectiles, delta, elapsedTime, castleFrontX) => {
+export const updateProjectiles = (projectiles, delta, elapsedTime, castleFrontX, speedMultiplier = 1) => {
     let castleHit = false;
 
     projectiles.forEach((projectile) => {
         const data = projectile.userData;
 
-        projectile.position.x += data.speed * delta;
+        projectile.position.x += data.speed * speedMultiplier * delta;
 
         switch (data.type) {
             case 'arrow':
@@ -164,7 +165,7 @@ export const updateProjectiles = (projectiles, delta, elapsedTime, castleFrontX)
 
             case 'cannonball':
                 // Le boulet roule
-                projectile.rotation.z -= data.speed * 2 * delta;
+                projectile.rotation.z -= data.speed * speedMultiplier * 2 * delta;
                 break;
 
             case 'orb': {

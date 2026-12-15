@@ -130,6 +130,7 @@ const replay = () => {
   score = 0;
   scoreElement.textContent = score;
   resetProjectiles(projectiles, camera);
+  gameTime = 0; // la vitesse repart de ×1
 
   gameOverScreen.hidden = true;
   replayButton.blur();
@@ -158,6 +159,20 @@ const updateShake = (delta) => {
 };
 
 /**
+ * Multiplicateur de vitesse : augmente avec le temps écoulé dans la partie
+ * (le temps de partie ne compte ni les pauses ni l'après Game Over)
+ */
+const SPEED_INCREASE = 0.03; // +3 % de vitesse par seconde de partie
+const MAX_SPEED_MULTIPLIER = 3; // plafond : 3 fois plus vite
+let gameTime = 0;
+
+const speedElement = document.querySelector("#speed");
+
+const getSpeedMultiplier = () => {
+  return Math.min(1 + gameTime * SPEED_INCREASE, MAX_SPEED_MULTIPLIER);
+};
+
+/**
  * Animation loop
  */
 let elapsedTime = 0;
@@ -174,12 +189,17 @@ const animation = (delta) => {
   updateShake(delta);
 
   if (state === "playing") {
+    gameTime += delta;
+    const speedMultiplier = getSpeedMultiplier();
+    speedElement.textContent = speedMultiplier.toFixed(1);
+
     const castleFrontX = castle.position.x - CASTLE_FRONT_OFFSET;
     const castleHit = updateProjectiles(
       projectiles,
       delta,
       elapsedTime,
       castleFrontX,
+      speedMultiplier,
     );
 
     if (castleHit) gameOver();
