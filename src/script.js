@@ -1,22 +1,51 @@
-import * as THREE from 'three'
 import { init, run } from './lib/three-init';
+import { getVisibleHalfSize } from './game/utils';
+import { createDecor } from './game/decor';
+import { createCastle, updateCastle } from './game/castle';
+import { createProjectiles, updateProjectiles } from './game/projectiles';
 
 const {scene, camera, renderer} = init();
 
 /**
- * Prepare scene
+ * Caméra : champ plus serré et recul pour voir toute l'aire de jeu
  */
-const geometry = new THREE.BoxGeometry(1, 1, 1)
-const material = new THREE.MeshBasicMaterial({ color: 0xff0000 })
-const mesh = new THREE.Mesh(geometry, material)
-scene.add(mesh)
+camera.fov = 45;
+camera.position.set(0, 0, 12);
+camera.updateProjectionMatrix();
+
+/**
+ * Décor : ciel, soleil, collines, sol, nuages, lumières
+ */
+const decor = createDecor(scene);
+
+/**
+ * Château à droite de l'écran
+ */
+const castle = createCastle();
+scene.add(castle);
+
+const placeCastle = () => {
+    castle.position.x = getVisibleHalfSize(camera).x - 1.8; // la tour de droite dépasse un peu de l'écran
+};
+placeCastle();
+window.addEventListener('resize', placeCastle);
+
+/**
+ * Projectiles : flèches (10), boulets (50), orbe magique (100)
+ */
+const projectiles = createProjectiles(scene, camera);
 
 /**
  * Animation loop
  */
+let elapsedTime = 0;
 
 const animation = (delta)=>{
-    mesh.position.z += 0.1 * delta;
+    elapsedTime += delta;
+
+    decor.update(delta);
+    updateCastle(castle, elapsedTime);
+    updateProjectiles(projectiles, camera, delta, elapsedTime);
 }
 
 run(animation);

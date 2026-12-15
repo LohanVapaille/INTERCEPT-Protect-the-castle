@@ -1,5 +1,56 @@
+:root {
+  --text: #fff1d6;
+  --accent: #ffb347;
+  --shadow: rgba(43, 29, 78, 0.85);
+}
+
 body {
-  background-color: #000;
+  background-color: #2b1d4e;
   margin: 0;
   overflow: hidden;
+  font-family: 'MedievalSharp', cursive;
+  color: var(--text);
+}
+
+/* HUD par-dessus le canvas */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hud__title,
+.hud__subtitle,
+.hud__score {
+  margin: 0;
+  text-shadow: 0 3px 0 var(--shadow), 0 0 18px var(--shadow);
+}
+
+.hud__title {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.hud__subtitle {
+  position: absolute;
+  top: calc(24px + clamp(2rem, 5vw, 3.6rem) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.hud__score {
+  position: absolute;
+  bottom: 24px;
+  left: 32px;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
 }
