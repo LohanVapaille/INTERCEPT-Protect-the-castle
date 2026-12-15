@@ -41,9 +41,45 @@ window.addEventListener("resize", placeCastle);
 const projectiles = createProjectiles(scene, camera);
 
 /**
+ * Score
+ */
+let score = 0;
+const scoreElement = document.querySelector("#score");
+
+const addScore = (points) => {
+  score += points;
+  scoreElement.textContent = score;
+};
+
+/**
+ * Petit texte "+10" qui s'envole à l'endroit du projectile touché
+ */
+const showPointsPopup = (projectile, points) => {
+  // Position 3D → position à l'écran (en pixels)
+  const screen = projectile.position.clone().project(camera);
+  const x = (screen.x * 0.5 + 0.5) * window.innerWidth;
+  const y = (-screen.y * 0.5 + 0.5) * window.innerHeight;
+
+  const popup = document.createElement("div");
+  popup.className = "points-popup";
+  popup.textContent = `+${points}`;
+  popup.style.left = `${x}px`;
+  popup.style.top = `${y}px`;
+  document.body.appendChild(popup);
+
+  // On supprime l'élément à la fin de l'animation CSS
+  popup.addEventListener("animationend", () => popup.remove());
+};
+
+/**
  * Tir (raycaster) : clic sur un projectile
+ * Les points sont lus dans le userData du projectile (défini à sa création)
  */
 createShooter(camera, canvas, projectiles, (projectile) => {
+  const { points } = projectile.userData;
+
+  addScore(points);
+  showPointsPopup(projectile, points);
   respawn(projectile, camera);
 });
 

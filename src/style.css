@@ -59,3 +59,30 @@ canvas {
   left: 32px;
   font-size: clamp(1.4rem, 3vw, 2.2rem);
 }
+
+/* "+10" qui s'envole quand on touche un projectile */
+.points-popup {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  font-size: 1.8rem;
+  color: var(--accent);
+  text-shadow: 0 2px 0 var(--shadow), 0 0 12px var(--shadow);
+  pointer-events: none;
+  user-select: none;
+  animation: points-popup 0.9s ease-out forwards;
+}
+
+@keyframes points-popup {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -80%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -220%) scale(1);
+  }
+}
