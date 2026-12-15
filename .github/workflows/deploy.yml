@@ -1,0 +1,46 @@
+# Déploiement : à chaque push sur main, on build le jeu
+# et on publie le contenu de dist/ sur la branche "deploy".
+# GitHub Pages sert ensuite la branche "deploy".
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # permet aussi de lancer le déploiement à la main depuis l'onglet Actions
+
+permissions:
+  contents: write # nécessaire pour pousser sur la branche deploy
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code de main
+        uses: actions/checkout@v4
+
+      - name: Installer Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Publier dist/ sur la branche deploy
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: deploy
+          publish_dir: ./dist
+          force_orphan: true # la branche deploy ne contient que le build, sans historique
+          commit_message: "deploy: ${{ github.sha }}"
