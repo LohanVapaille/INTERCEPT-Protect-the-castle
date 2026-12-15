@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { init, run } from "./lib/three-init";
 import { getVisibleHalfSize } from "./game/utils";
 import { createDecor } from "./game/decor";
@@ -9,8 +10,17 @@ import {
   respawn,
 } from "./game/projectiles";
 import { createShooter } from "./game/shooter";
+import { createExplosion } from "./game/explosion";
+import { createBloodScreen } from "./game/blood";
 
 const { scene, camera, renderer, canvas } = init();
+
+/**
+ * Version PEGI 18 (test) : ajouter ?pegi18 à l'URL
+ * → explosion du château + sang sur l'écran au Game Over
+ */
+const PEGI18 = new URLSearchParams(window.location.search).has("pegi18");
+if (PEGI18) document.body.classList.add("pegi18");
 
 /**
  * Caméra : champ plus serré et recul pour voir toute l'aire de jeu
@@ -96,6 +106,11 @@ const pauseScreen = document.querySelector("#pause-screen");
 const gameOverScreen = document.querySelector("#gameover-screen");
 const finalScoreElement = document.querySelector("#final-score");
 const replayButton = document.querySelector("#replay-button");
+const gameOverText = document.querySelector("#gameover-text");
+
+const blood = PEGI18 ? createBloodScreen(gameOverScreen) : null;
+let explosion = null;
+let overlayDelay = 0; // PEGI 18 : on laisse voir l'explosion avant l'écran de Game Over
 
 /**
  * Pause : Échap met en pause / reprend
@@ -115,12 +130,40 @@ const togglePause = () => {
  */
 let shakeTime = 0;
 
-const gameOver = () => {
+const gameOver = (projectile) => {
   state = "gameover";
   shakeTime = 0.5; // l'écran tremble une demi-seconde
 
+  if (PEGI18) {
+    // Explosion au point d'impact sur le château
+    const impact = new THREE.Vector3(
+      castle.position.x - CASTLE_FRONT_OFFSET,
+      projectile.position.y,
+      0.8,
+    );
+    explosion = createExplosion(scene, impact);
+    projectile.visible = false;
+    shakeTime = 1.2; // tremblement plus fort et plus long
+
+    gameOverText.textContent = "Massacre au château !";
+    overlayDelay = 1;
+  }
+
   finalScoreElement.textContent = score;
-  gameOverScreen.hidden = false;
+  if (!PEGI18) gameOverScreen.hidden = false;
+};
+
+/**
+ * PEGI 18 : après l'explosion, le sang coule et l'écran de Game Over apparaît
+ */
+const updateOverlayDelay = (delta) => {
+  if (overlayDelay <= 0) return;
+
+  overlayDelay -= delta;
+  if (overlayDelay <= 0) {
+    blood.show();
+    gameOverScreen.hidden = false;
+  }
 };
 
 /**
@@ -131,6 +174,14 @@ const replay = () => {
   scoreElement.textContent = score;
   resetProjectiles(projectiles, camera);
   gameTime = 0; // la vitesse repart de ×1
+
+  if (PEGI18) {
+    explosion?.dispose();
+    explosion = null;
+    overlayDelay = 0;
+    projectiles.forEach((projectile) => (projectile.visible = true));
+    blood.hide();
+  }
 
   gameOverScreen.hidden = true;
   replayButton.blur();
@@ -149,7 +200,7 @@ window.addEventListener("keydown", (event) => {
 const updateShake = (delta) => {
   if (shakeTime > 0) {
     shakeTime -= delta;
-    const strength = Math.max(shakeTime, 0) * 0.3;
+    const strength = Math.max(shakeTime, 0) * (PEGI18 ? 0.6 : 0.3);
     camera.position.x = (Math.random() - 0.5) * strength;
     camera.position.y = (Math.random() - 0.5) * strength;
   } else {
@@ -187,6 +238,8 @@ const animation = (delta) => {
   decor.update(delta);
   updateCastle(castle, elapsedTime);
   updateShake(delta);
+  explosion?.update(delta);
+  updateOverlayDelay(delta);
 
   if (state === "playing") {
     gameTime += delta;
@@ -202,7 +255,7 @@ const animation = (delta) => {
       speedMultiplier,
     );
 
-    if (castleHit) gameOver();
+    if (castleHit) gameOver(castleHit);
   }
 };
 

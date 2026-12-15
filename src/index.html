@@ -23,6 +23,7 @@
       <p class="hud__speed">Vitesse ×<span id="speed">1.0</span></p>
       <p class="hud__score">Score : <span id="score">0</span></p>
       <p class="hud__hint">Échap : pause</p>
+      <p class="hud__pegi">PEGI 18</p>
     </div>
 
     <!-- Écran de pause -->
@@ -34,7 +35,7 @@
     <!-- Écran de Game Over -->
     <div class="overlay" id="gameover-screen" hidden>
       <h2 class="overlay__title">Game Over</h2>
-      <p class="overlay__text">Le château a été touché !</p>
+      <p class="overlay__text" id="gameover-text">Le château a été touché !</p>
       <p class="overlay__score">Score : <span id="final-score">0</span></p>
       <button class="overlay__button" id="replay-button">Rejouer</button>
     </div>

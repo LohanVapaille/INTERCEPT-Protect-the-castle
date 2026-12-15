@@ -196,7 +196,7 @@ export const resetProjectiles = (projectiles, camera) => {
  * Déplacement de gauche à droite + petites animations propres à chaque type
  * @param {number} castleFrontX - position x de l'avant du château
  * @param {number} speedMultiplier - accélération globale (augmente avec le temps de partie)
- * @returns {boolean} true si un projectile a atteint le château (Game Over)
+ * @returns {THREE.Object3D|null} le projectile qui a atteint le château (Game Over), sinon null
  */
 export const updateProjectiles = (
   projectiles,
@@ -205,7 +205,7 @@ export const updateProjectiles = (
   castleFrontX,
   speedMultiplier = 1,
 ) => {
-  let castleHit = false;
+  let castleHit = null;
 
   projectiles.forEach((projectile) => {
     const data = projectile.userData;
@@ -238,7 +238,7 @@ export const updateProjectiles = (
 
     // L'avant du projectile touche le château → Game Over
     if (projectile.position.x + data.size >= castleFrontX) {
-      castleHit = true;
+      castleHit = projectile;
     }
   });
 

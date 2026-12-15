@@ -191,3 +191,175 @@ canvas {
     transform: translate(-50%, -220%) scale(1);
   }
 }
+
+/* ===================================================
+   Version PEGI 18 (?pegi18 dans l'URL)
+   =================================================== */
+
+/* Badge PEGI 18, visible seulement dans ce mode */
+.hud__pegi {
+  display: none;
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  margin: 0;
+  padding: 4px 10px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: #fff;
+  background: #d40000;
+  border: 2px solid #fff;
+  border-radius: 4px;
+}
+
+.pegi18 .hud__pegi {
+  display: block;
+}
+
+/* Le texte du Game Over passe au-dessus du sang */
+.overlay > *:not(.blood) {
+  position: relative;
+  z-index: 1;
+}
+
+.pegi18 #gameover-screen {
+  background: rgba(30, 0, 8, 0.55);
+}
+
+.blood {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Calque filtré : les formes fusionnent et deviennent visqueuses et brillantes */
+.blood__goo {
+  position: absolute;
+  inset: 0;
+  filter: url(#blood-goo) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.6));
+}
+
+.blood__band,
+.blood__bump,
+.blood__dot {
+  background: #7a0000;
+}
+
+.blood__band {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  height: calc(3vh + 10px);
+}
+
+.blood__bump {
+  position: absolute;
+  top: -30px;
+  border-radius: 50%;
+}
+
+/* Coulure : s'allonge lentement, avec une goutte bombée au bout */
+.blood__drip {
+  position: absolute;
+  top: 0;
+  width: var(--w);
+  height: 0;
+  background: linear-gradient(90deg, #5a0000, #a10b0b 35%, #6e0000);
+  border-radius: 0 0 calc(var(--w) / 2) calc(var(--w) / 2);
+  animation: blood-drip var(--dur) cubic-bezier(0.5, 0, 0.3, 1) var(--delay) forwards;
+}
+
+.blood__drip::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--w) * -0.5);
+  left: 50%;
+  width: calc(var(--w) * 1.6);
+  height: calc(var(--w) * 1.9);
+  transform: translateX(-50%);
+  background: inherit;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+}
+
+@keyframes blood-drip {
+  0% {
+    height: 0;
+  }
+  100% {
+    height: var(--len);
+  }
+}
+
+/* Goutte qui se détache du bout d'une coulure et tombe, en boucle */
+.blood__drop {
+  position: absolute;
+  top: 0;
+  width: var(--s);
+  height: calc(var(--s) * 1.3);
+  background: #8a0303;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  opacity: 0;
+  animation: blood-fall var(--dur) cubic-bezier(0.55, 0, 1, 0.45) var(--delay) infinite;
+}
+
+@keyframes blood-fall {
+  0% {
+    transform: translateY(var(--start)) scaleY(0.6);
+    opacity: 1;
+  }
+  15% {
+    transform: translateY(calc(var(--start) + 2vh)) scaleY(1.3);
+  }
+  95% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) scaleY(1.5);
+    opacity: 0;
+  }
+}
+
+/* Éclaboussure : jaillit d'un coup */
+.blood__splat {
+  position: absolute;
+  animation: blood-splat 0.18s ease-out var(--delay) both;
+}
+
+.blood__dot {
+  position: absolute;
+  border-radius: 50%;
+}
+
+@keyframes blood-splat {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Bords de l'écran rougis + flash rouge à l'apparition */
+.blood__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(90, 0, 0, 0.5) 75%,
+    rgba(40, 0, 0, 0.9)
+  );
+  animation: blood-flash 1.2s ease-out both;
+}
+
+@keyframes blood-flash {
+  from {
+    background-color: rgba(200, 0, 0, 0.6);
+  }
+  to {
+    background-color: transparent;
+  }
+}
